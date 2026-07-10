@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>CRAFTY TIGER | 梱包チェックリスト</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#15150f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="梱包チェック">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Oswald:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#15150f;
+    --bg-2:#1c1c14;
+    --panel:#212018;
+    --panel-2:#292820;
+    --tan:#c9a876;
+    --tan-dim:#8a744f;
+    --rust:#b5501a;
+    --rust-dim:#7a3712;
+    --olive:#6e7f4b;
+    --olive-dim:#4a5732;
+    --text:#ede8db;
+    --text-dim:#a39c8a;
+    --text-faint:#726b5b;
+    --border:#3a382c;
+    --border-2:#4a4739;
+    --danger:#a33636;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+    color:var(--text);
+    font-family:'Oswald',sans-serif;
+    min-height:100vh;
+    overscroll-behavior:none;
+    user-select:none;
+  }
+  .app{
+    max-width:900px;
+    margin:0 auto;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    padding-bottom:96px;
+  }
+
+  /* HEADER */
+  header{
+    padding:18px 20px 14px;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:
+      repeating-linear-gradient(135deg, rgba(201,168,118,0.035) 0px, rgba(201,168,118,0.035) 2px, transparent 2px, transparent 14px),
+      var(--bg-2);
+  }
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand-mark{flex:none;width:42px;height:42px;}
+  .brand-text .word{
+    font-family:'Black Ops One',cursive;
+    font-size:20px;
+    letter-spacing:1px;
+    color:var(--tan);
+    line-height:1;
+  }
+  .brand-text .sub{
+    font-size:12px;
+    letter-spacing:3px;
+    color:var(--text-dim);
+    margin-top:4px;
+    text-transform:uppercase;
+  }
+  .icon-btn{
+    width:40px;height:40px;flex:none;
+    border-radius:8px;
+    border:1px solid var(--border-2);
+    background:var(--panel);
+    color:var(--text-dim);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+  }
+  .icon-btn.active{color:var(--rust);border-color:var(--rust-dim);background:rgba(181,80,26,0.12);}
+  .icon-btn svg{width:20px;height:20px;}
+
+  /* EDIT BANNER */
+  .edit-banner{
+    display:none;
+    padding:9px 20px;
+    background:var(--rust-dim);
+    color:#f2e0d3;
+    font-size:12px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    text-align:center;
+  }
+  .edit-banner.show{display:block;}
+
+  /* PRODUCT TABS */
+  .tabs-wrap{
+    display:flex;
+    gap:8px;
+    padding:14px 20px 10px;
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+  .tabs-wrap::-webkit-scrollbar{display:none;}
+  .tab{
+    flex:none;
+    padding:10px 18px;
+    border-radius:8px;
+    border:1px solid var(--border-2);
+    background:var(--panel);
+    color:var(--text-dim);
+    font-size:15px;
+    font-weight:600;
+    letter-spacing:1px;
+    cursor:pointer;
+    white-space:nowrap;
+    position:relative;
+  }
+  .tab.selected{
+    background:var(--tan);
+    color:#241f14;
+    border-color:var(--tan);
+  }
+  .tab .del{
+    margin-left:8px;
+    color:var(--danger);
+    font-weight:700;
+  }
+  .tab.add{
+    color:var(--tan);
+    border-style:dashed;
+    font-size:18px;
+    padding:10px 16px;
+  }
+
+  /* PROGRESS */
+  .progress-row{
+    padding:6px 20px 16px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .progress-track{
+    flex:1;
+    height:10px;
+    border-radius:6px;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--olive-dim), var(--olive));
+    width:0%;
+    transition:width .25s ease;
+  }
+  .progress-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:14px;
+    font-weight:700;
+    color:var(--tan);
+    flex:none;
+    min-width:56px;
+    text-align:right;
+  }
+
+  /* CHECKLIST */
+  .list{
+    padding:0 20px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .empty-state{
+    margin:30px 0;
+    padding:30px 20px;
+    text-align:center;
+    color:var(--text-faint);
+    border:1px dashed var(--border-2);
+    border-radius:var(--radius);
+    font-size:14px;
+    line-height:1.8;
+  }
+  .item{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:16px 16px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    cursor:pointer;
+    position:relative;
+    transition:background .12s ease, border-color .12s ease;
+  }
+  .item.checked{
+    background:rgba(110,127,75,0.14);
+    border-color:var(--olive-dim);
+  }
+  .item .tag-num{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--text-faint);
+    flex:none;
+    width:26px;
+  }
+  .item .checkbox{
+    flex:none;
+    width:32px;height:32px;
+    border-radius:6px;
+    border:2px solid var(--border-2);
+    background:var(--bg-2);
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .18s cubic-bezier(.34,1.56,.64,1);
+  }
+  .item.checked .checkbox{
+    border-color:var(--olive);
+    background:var(--olive-dim);
+    transform:scale(1.06) rotate(-4deg);
+  }
+  .item .checkbox svg{width:20px;height:20px;opacity:0;transition:opacity .1s ease;stroke:var(--tan);}
+  .item.checked .checkbox svg{opacity:1;}
+  .item .label{
+    flex:1;
+    font-size:17px;
+    font-weight:500;
+    letter-spacing:0.3px;
+  }
+  .item .label-input{
+    flex:1;
+    font-family:'Oswald',sans-serif;
+    font-size:15px;
+    font-weight:500;
+    letter-spacing:0.3px;
+    color:var(--text);
+    background:var(--bg-2);
+    border:1px solid var(--tan-dim);
+    border-radius:6px;
+    padding:8px 10px;
+    min-width:0;
+  }
+  .item.checked .label{
+    color:var(--text-dim);
+  }
+  .item .qty{
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+    color:var(--tan-dim);
+    flex:none;
+    background:var(--panel-2);
+    padding:3px 8px;
+    border-radius:4px;
+  }
+  .item .stamp{
+    position:absolute;
+    right:14px;
+    top:50%;
+    transform:translateY(-50%) rotate(-10deg) scale(0.4);
+    font-family:'Black Ops One',cursive;
+    font-size:12px;
+    letter-spacing:1px;
+    color:var(--olive);
+    border:2px solid var(--olive);
+    border-radius:4px;
+    padding:2px 6px;
+    opacity:0;
+    pointer-events:none;
+    transition:transform .25s cubic-bezier(.34,1.56,.64,1), opacity .2s ease;
+  }
+  .item.checked .stamp{
+    opacity:0.85;
+    transform:translateY(-50%) rotate(-10deg) scale(1);
+  }
+  .item.checked .qty{display:none;}
+
+  /* EDIT MODE ITEM CONTROLS */
+  .item .edit-controls{
+    display:none;
+    flex:none;
+    gap:5px;
+  }
+  body.edit-mode .item{cursor:default;}
+  body.edit-mode .item .checkbox{opacity:0.3;pointer-events:none;}
+  body.edit-mode .item .stamp{display:none;}
+  body.edit-mode .item .edit-controls{display:flex;}
+  body.edit-mode .item .label{font-size:15px;}
+  .mini-btn{
+    width:28px;height:28px;
+    border-radius:6px;
+    border:1px solid var(--border-2);
+    background:var(--panel-2);
+    color:var(--text-dim);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    flex:none;
+  }
+  .mini-btn svg{width:14px;height:14px;}
+  .mini-btn.danger{color:var(--danger);border-color:rgba(163,54,54,0.4);}
+  .mini-btn:disabled{opacity:0.25;pointer-events:none;}
+
+  .add-item-row{
+    display:none;
+    gap:8px;
+    padding:4px 2px 10px;
+  }
+  body.edit-mode .add-item-row{display:flex;}
+  .add-item-row input{
+    flex:1;
+    background:var(--panel);
+    border:1px solid var(--border-2);
+    color:var(--text);
+    border-radius:8px;
+    padding:12px 14px;
+    font-family:'Oswald',sans-serif;
+    font-size:15px;
+  }
+  .add-item-row input::placeholder{color:var(--text-faint);}
+  .add-item-row button{
+    flex:none;
+    padding:0 18px;
+    border-radius:8px;
+    border:1px solid var(--tan-dim);
+    background:var(--tan);
+    color:#241f14;
+    font-weight:700;
+    font-size:14px;
+    cursor:pointer;
+  }
+
+  /* FOOTER */
+  footer{
+    position:fixed;
+    bottom:0;left:0;right:0;
+    max-width:900px;
+    margin:0 auto;
+    background:var(--bg-2);
+    border-top:1px solid var(--border);
+    padding:14px 20px calc(14px + env(safe-area-inset-bottom));
+    display:flex;
+    align-items:center;
+    gap:16px;
+  }
+  .complete-btn{
+    flex:1;
+    padding:16px;
+    border-radius:10px;
+    border:none;
+    background:linear-gradient(180deg, var(--olive), var(--olive-dim));
+    color:#eef2e5;
+    font-family:'Oswald',sans-serif;
+    font-size:17px;
+    font-weight:700;
+    letter-spacing:1px;
+    cursor:pointer;
+  }
+  .complete-btn.finish-edit{
+    background:linear-gradient(180deg, #c14545, var(--danger));
+    color:#fbe6e6;
+  }
+  .complete-btn:active{transform:scale(0.98);}
+  .complete-btn:disabled{
+    background:var(--panel-2);
+    color:var(--text-faint);
+    cursor:default;
+  }
+
+  /* PRODUCT NAME EDIT */
+  .product-title-row{
+    display:none;
+    padding:0 20px 12px;
+    align-items:center;
+    gap:8px;
+  }
+  body.edit-mode .product-title-row{display:flex;}
+  .product-title-row input{
+    flex:1;
+    background:var(--panel);
+    border:1px solid var(--border-2);
+    color:var(--tan);
+    font-family:'Black Ops One',cursive;
+    font-size:16px;
+    letter-spacing:1px;
+    border-radius:8px;
+    padding:10px 12px;
+  }
+
+  /* TOAST */
+  .toast{
+    position:fixed;
+    left:50%;
+    bottom:100px;
+    transform:translate(-50%, 12px);
+    background:var(--olive-dim);
+    color:#eef2e5;
+    padding:12px 22px;
+    border-radius:8px;
+    font-size:14px;
+    font-weight:600;
+    letter-spacing:0.5px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease;
+    z-index:50;
+    white-space:nowrap;
+  }
+  .toast.show{opacity:1;transform:translate(-50%, 0);}
+
+  /* MODAL */
+  .modal-overlay{
+    position:fixed;inset:0;
+    background:rgba(10,10,7,0.6);
+    display:none;
+    align-items:flex-end;
+    justify-content:center;
+    z-index:100;
+  }
+  .modal-overlay.show{display:flex;}
+  .modal{
+    width:100%;
+    max-width:520px;
+    background:var(--bg-2);
+    border-top:1px solid var(--border-2);
+    border-radius:16px 16px 0 0;
+    padding:22px 20px calc(22px + env(safe-area-inset-bottom));
+  }
+  .modal h3{
+    margin:0 0 14px;
+    font-family:'Black Ops One',cursive;
+    font-size:16px;
+    color:var(--tan);
+    letter-spacing:1px;
+  }
+  .modal input{
+    width:100%;
+    background:var(--panel);
+    border:1px solid var(--border-2);
+    color:var(--text);
+    border-radius:8px;
+    padding:14px;
+    font-size:16px;
+    font-family:'Oswald',sans-serif;
+    margin-bottom:14px;
+  }
+  .modal-actions{display:flex;gap:10px;}
+  .modal-actions button{
+    flex:1;
+    padding:14px;
+    border-radius:8px;
+    border:1px solid var(--border-2);
+    background:var(--panel);
+    color:var(--text);
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .modal-actions button.primary{
+    background:var(--tan);
+    border-color:var(--tan);
+    color:#241f14;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 48 48" fill="none">
+        <path d="M24 3 L43 11 V24 C43 35 35 42 24 45 C13 42 5 35 5 24 V11 Z" stroke="#c9a876" stroke-width="2.4" fill="#1c1c14"/>
+        <path d="M16 30 L20 18 L24 26 L28 16 L32 30" stroke="#c9a876" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="brand-text">
+        <div class="word">CRAFTY TIGER</div>
+        <div class="sub">梱包チェックリスト</div>
+      </div>
+    </div>
+    <div class="icon-btn" id="editToggle" aria-label="編集モード切替">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+    </div>
+  </header>
+
+  <div class="edit-banner" id="editBanner">編集モード ー 項目・製品を追加/削除できます</div>
+
+  <div class="tabs-wrap" id="tabsWrap"></div>
+
+  <div class="product-title-row" id="productTitleRow">
+    <input type="text" id="productNameInput" maxlength="20" placeholder="製品名">
+    <div class="mini-btn danger" id="deleteProductBtn" aria-label="この製品を削除">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></svg>
+    </div>
+  </div>
+
+  <div class="progress-row">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-label" id="progressLabel">0/0</div>
+  </div>
+
+  <div class="list" id="list"></div>
+
+  <div class="add-item-row">
+    <input type="text" id="newItemInput" placeholder="新しい資材名を入力">
+    <button id="addItemBtn">追加</button>
+  </div>
+
+</div>
+
+<footer>
+  <button class="complete-btn" id="completeBtn">準備完了</button>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3 id="modalTitle">新しい製品を追加</h3>
+    <input type="text" id="modalInput" maxlength="20" placeholder="製品名 (例: SMS)">
+    <div class="modal-actions">
+      <button id="modalCancel">キャンセル</button>
+      <button class="primary" id="modalConfirm">追加</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var STORAGE_KEY = 'craftytiger_packing_checklist_v1';
+
+  var DEFAULT_DATA = {
+    products: [
+      {
+        id: 'sms',
+        name: 'SMS',
+        items: [
+          {id:'p1', label:'本体パーツ', qty:'', done:false},
+          {id:'p2', label:'取扱説明書', qty:'', done:false},
+          {id:'p3', label:'OPP袋', qty:'', done:false},
+          {id:'p4', label:'プチプチ緩衝材', qty:'', done:false},
+          {id:'p5', label:'サンキューシール', qty:'', done:false},
+          {id:'p6', label:'FBAシール', qty:'', done:false}
+        ]
+      },
+      {
+        id:'shk',
+        name:'SHK',
+        items:[
+          {id:'s1', label:'本体パーツ', qty:'', done:false},
+          {id:'s2', label:'取扱説明書', qty:'', done:false},
+          {id:'s3', label:'OPP袋', qty:'', done:false},
+          {id:'s4', label:'プチプチ緩衝材', qty:'', done:false},
+          {id:'s5', label:'サンキューシール', qty:'', done:false},
+          {id:'s6', label:'FBAシール', qty:'', done:false}
+        ]
+      },
+      {
+        id:'flo',
+        name:'FLO',
+        items:[
+          {id:'f1', label:'本体パーツ', qty:'', done:false},
+          {id:'f2', label:'取扱説明書', qty:'', done:false},
+          {id:'f3', label:'OPP袋', qty:'', done:false},
+          {id:'f4', label:'プチプチ緩衝材', qty:'', done:false},
+          {id:'f5', label:'サンキューシール', qty:'', done:false},
+          {id:'f6', label:'FBAシール', qty:'', done:false}
+        ]
+      }
+    ],
+    selectedProductId: 'sms',
+    editMode: false
+  };
+
+  function todayStr(){
+    var d = new Date();
+    return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+  }
+  function uid(){
+    return 'id'+Math.random().toString(36).slice(2,9);
+  }
+
+  var state = load();
+  var editingItemId = null;
+
+  function load(){
+    try{
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if(!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      var parsed = JSON.parse(raw);
+      if(!parsed.products || !parsed.products.length) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      return parsed;
+    }catch(e){
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+  }
+  function save(){
+    try{
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }catch(e){}
+  }
+
+  var tabsWrap = document.getElementById('tabsWrap');
+  var list = document.getElementById('list');
+  var progressFill = document.getElementById('progressFill');
+  var progressLabel = document.getElementById('progressLabel');
+  var completeBtn = document.getElementById('completeBtn');
+  var editToggle = document.getElementById('editToggle');
+  var editBanner = document.getElementById('editBanner');
+  var productTitleRow = document.getElementById('productTitleRow');
+  var productNameInput = document.getElementById('productNameInput');
+  var deleteProductBtn = document.getElementById('deleteProductBtn');
+  var newItemInput = document.getElementById('newItemInput');
+  var addItemBtn = document.getElementById('addItemBtn');
+  var toast = document.getElementById('toast');
+  var modalOverlay = document.getElementById('modalOverlay');
+  var modalInput = document.getElementById('modalInput');
+  var modalConfirm = document.getElementById('modalConfirm');
+  var modalCancel = document.getElementById('modalCancel');
+
+  function currentProduct(){
+    var p = state.products.filter(function(pr){return pr.id === state.selectedProductId;})[0];
+    return p || state.products[0];
+  }
+
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(function(){ toast.classList.remove('show'); }, 1600);
+  }
+
+  function renderTabs(){
+    tabsWrap.innerHTML = '';
+    state.products.forEach(function(p){
+      var tab = document.createElement('div');
+      tab.className = 'tab' + (p.id === state.selectedProductId ? ' selected' : '');
+      tab.textContent = p.name;
+      tab.addEventListener('click', function(){
+        state.selectedProductId = p.id;
+        editingItemId = null;
+        save();
+        render();
+      });
+      tabsWrap.appendChild(tab);
+    });
+    var addTab = document.createElement('div');
+    addTab.className = 'tab add';
+    addTab.textContent = '+';
+    addTab.addEventListener('click', openAddProductModal);
+    tabsWrap.appendChild(addTab);
+  }
+
+  function renderProductTitleRow(){
+    var p = currentProduct();
+    productNameInput.value = p.name;
+  }
+
+  function renderList(){
+    var p = currentProduct();
+    list.innerHTML = '';
+    if(!p.items.length){
+      var empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.textContent = state.editMode
+        ? '資材がまだありません。下の入力欄から追加してください。'
+        : '資材リストが空です。編集モードから追加できます。';
+      list.appendChild(empty);
+    }
+    p.items.forEach(function(item, idx){
+      var row = document.createElement('div');
+      row.className = 'item' + (item.done ? ' checked' : '');
+
+      var num = document.createElement('div');
+      num.className = 'tag-num';
+      num.textContent = String(idx+1).padStart(2,'0');
+      row.appendChild(num);
+
+      var cb = document.createElement('div');
+      cb.className = 'checkbox';
+      cb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>';
+      row.appendChild(cb);
+
+      var label;
+      if(state.editMode && editingItemId === item.id){
+        label = document.createElement('input');
+        label.className = 'label-input';
+        label.type = 'text';
+        label.value = item.label;
+        label.addEventListener('click', function(e){ e.stopPropagation(); });
+        function commit(){
+          var v = label.value.trim();
+          if(v) item.label = v;
+          editingItemId = null;
+          save();
+          render();
+        }
+        label.addEventListener('blur', commit);
+        label.addEventListener('keydown', function(e){
+          if(e.key === 'Enter'){ e.preventDefault(); label.blur(); }
+        });
+      } else {
+        label = document.createElement('div');
+        label.className = 'label';
+        label.textContent = item.label;
+      }
+      row.appendChild(label);
+
+      if(item.qty){
+        var qty = document.createElement('div');
+        qty.className = 'qty';
+        qty.textContent = item.qty;
+        row.appendChild(qty);
+      }
+
+      var stamp = document.createElement('div');
+      stamp.className = 'stamp';
+      stamp.textContent = 'OK';
+      row.appendChild(stamp);
+
+      var editControls = document.createElement('div');
+      editControls.className = 'edit-controls';
+
+      var upBtn = document.createElement('div');
+      upBtn.className = 'mini-btn';
+      upBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>';
+      if(idx === 0) upBtn.setAttribute('disabled','');
+      upBtn.addEventListener('click', function(e){
+        e.stopPropagation();
+        if(idx === 0) return;
+        var arr = p.items;
+        var tmp = arr[idx-1];
+        arr[idx-1] = arr[idx];
+        arr[idx] = tmp;
+        save();
+        render();
+      });
+      editControls.appendChild(upBtn);
+
+      var downBtn = document.createElement('div');
+      downBtn.className = 'mini-btn';
+      downBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+      if(idx === p.items.length - 1) downBtn.setAttribute('disabled','');
+      downBtn.addEventListener('click', function(e){
+        e.stopPropagation();
+        if(idx === p.items.length - 1) return;
+        var arr = p.items;
+        var tmp = arr[idx+1];
+        arr[idx+1] = arr[idx];
+        arr[idx] = tmp;
+        save();
+        render();
+      });
+      editControls.appendChild(downBtn);
+
+      var editBtn = document.createElement('div');
+      editBtn.className = 'mini-btn';
+      editBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+      editBtn.addEventListener('click', function(e){
+        e.stopPropagation();
+        editingItemId = item.id;
+        render();
+        var input = list.querySelector('.label-input');
+        if(input){
+          input.focus();
+          input.select();
+        }
+      });
+      editControls.appendChild(editBtn);
+
+      var delBtn = document.createElement('div');
+      delBtn.className = 'mini-btn danger';
+      delBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      delBtn.addEventListener('click', function(e){
+        e.stopPropagation();
+        p.items = p.items.filter(function(it){ return it.id !== item.id; });
+        save();
+        render();
+      });
+      editControls.appendChild(delBtn);
+      row.appendChild(editControls);
+
+      row.addEventListener('click', function(){
+        if(state.editMode) return;
+        item.done = !item.done;
+        save();
+        render();
+      });
+
+      list.appendChild(row);
+    });
+  }
+
+  function renderProgress(){
+    var p = currentProduct();
+    var total = p.items.length;
+    var done = p.items.filter(function(it){ return it.done; }).length;
+    var pct = total ? Math.round((done/total)*100) : 0;
+    progressFill.style.width = pct + '%';
+    progressLabel.textContent = done + '/' + total;
+  }
+
+  function renderFooter(){}
+
+  function renderCompleteBtn(){
+    if(state.editMode){
+      completeBtn.textContent = '編集完了';
+      completeBtn.classList.add('finish-edit');
+    } else {
+      completeBtn.textContent = '準備完了';
+      completeBtn.classList.remove('finish-edit');
+    }
+  }
+
+  function render(){
+    document.body.classList.toggle('edit-mode', state.editMode);
+    editBanner.classList.toggle('show', state.editMode);
+    editToggle.classList.toggle('active', state.editMode);
+    renderTabs();
+    renderProductTitleRow();
+    renderList();
+    renderProgress();
+    renderFooter();
+    renderCompleteBtn();
+  }
+
+  editToggle.addEventListener('click', function(){
+    state.editMode = !state.editMode;
+    editingItemId = null;
+    save();
+    render();
+  });
+
+  productNameInput.addEventListener('input', function(){
+    currentProduct().name = productNameInput.value || '無題';
+    save();
+    renderTabs();
+  });
+
+  deleteProductBtn.addEventListener('click', function(){
+    if(state.products.length <= 1){
+      showToast('最後の製品は削除できません');
+      return;
+    }
+    var p = currentProduct();
+    if(!confirm('「' + p.name + '」を削除しますか？')) return;
+    state.products = state.products.filter(function(pr){ return pr.id !== p.id; });
+    state.selectedProductId = state.products[0].id;
+    save();
+    render();
+  });
+
+  addItemBtn.addEventListener('click', addItemFromInput);
+  newItemInput.addEventListener('keydown', function(e){
+    if(e.key === 'Enter') addItemFromInput();
+  });
+  function addItemFromInput(){
+    var val = newItemInput.value.trim();
+    if(!val) return;
+    currentProduct().items.push({id:uid(), label:val, qty:'', done:false});
+    newItemInput.value = '';
+    save();
+    render();
+  }
+
+  completeBtn.addEventListener('click', function(){
+    if(state.editMode){
+      state.editMode = false;
+      editingItemId = null;
+      save();
+      render();
+      showToast('編集内容を保存しました');
+      return;
+    }
+    var p = currentProduct();
+    if(!p.items.length){
+      showToast('資材リストがありません');
+      return;
+    }
+    var doneCount = p.items.filter(function(it){ return it.done; }).length;
+    if(doneCount < p.items.length){
+      if(!confirm('未チェックの項目があります。このまま準備完了にしますか？')) return;
+    }
+    p.items.forEach(function(it){ it.done = false; });
+    save();
+    render();
+    showToast('準備完了 ✓');
+  });
+
+  function openAddProductModal(){
+    modalInput.value = '';
+    modalOverlay.classList.add('show');
+    setTimeout(function(){ modalInput.focus(); }, 50);
+  }
+  modalCancel.addEventListener('click', function(){
+    modalOverlay.classList.remove('show');
+  });
+  modalConfirm.addEventListener('click', function(){
+    var val = modalInput.value.trim();
+    if(!val){
+      modalOverlay.classList.remove('show');
+      return;
+    }
+    var newP = {id: uid(), name: val, items: []};
+    state.products.push(newP);
+    state.selectedProductId = newP.id;
+    save();
+    modalOverlay.classList.remove('show');
+    render();
+  });
+  modalInput.addEventListener('keydown', function(e){
+    if(e.key === 'Enter') modalConfirm.click();
+  });
+
+  render();
+})();
+</script>
+<script>
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('./service-worker.js').catch(function(){});
+    });
+  }
+</script>
+</body>
+</html>
